@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIZZY // NEURAL LIQUID</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Plus+Jakarta+Sans:wght@300;500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan: #00f2ff;
+            --purple: #7000ff;
+            --bg: #000000;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg) !important;
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .font-header { font-family: 'Syncopate', sans-serif; }
+
+        /* Liquid Glow Background */
+        .orb {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(140px);
+            z-index: -1;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+        .orb-1 { top: -150px; right: -150px; background: var(--cyan); animation: float 20s infinite alternate; }
+        .orb-2 { bottom: -150px; left: -150px; background: var(--purple); animation: float 25s infinite alternate-reverse; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, 40px) scale(1.15); }
+        }
+
+        /* Glass Cards */
+        .glass-node {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-node:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(0, 242, 255, 0.3);
+            transform: translateY(-8px);
+        }
+
+        .glow-text { text-shadow: 0 0 20px rgba(0, 242, 255, 0.6); }
+
+        .liquid-btn {
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            border-radius: 50px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(112, 0, 255, 0.3);
+        }
+        .liquid-btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0, 242, 255, 0.4);
+        }
+        .liquid-btn:active { transform: scale(0.95); }
+
+        /* Game Display */
+        #display {
+            border-radius: 35px;
+            background: rgba(8, 8, 10, 0.9);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .hidden { display: none !important; }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 15px var(--cyan);
+            animation: pulse 2.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(1.3); }
+        }
+
+        /* Forms */
+        .tech-input {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: white;
+            padding: 14px 18px;
+            border-radius: 16px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            width: 100%;
+        }
+        .tech-input:focus { border-color: var(--cyan); background: rgba(255, 255, 255, 0.08); }
+
+        .timer-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+        .timer-bar {
+            height: 100%;
+            background: var(--cyan);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        /* Intro Layout Adjustment */
+        #intro {
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+        .auris-badge {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-family: 'Syncopate';
+            letter-spacing: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Intro / Splash -->
+    <div id="intro" class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-8 transition-all duration-700">
+        <div class="mb-4 auris-badge text-zinc-500 animate-pulse">AURIS AI // SYSTEM V.04</div>
+        <h1 class="font-header text-5xl md:text-7xl mb-2 glow-text tracking-tighter text-center uppercase">Rizzy is now in gaming</h1>
+        <p class="text-zinc-500 font-medium text-center mb-10 max-w-sm text-sm">Games powered by Auris AI, our latest and smartest AI engine yet.</p>
+        
+        <button onclick="boot()" class="liquid-btn px-14 py-5 text-xs">
+            Start Gaming
+        </button>
+        
+        <div class="absolute bottom-10 text-[9px] font-header opacity-20 tracking-[0.5em]">2026 // RIZZY ENTERTAINMENT CORP</div>
+    </div>
+
+    <!-- Main Hub -->
+    <main id="hub" class="hidden p-6 md:p-12 max-w-6xl mx-auto w-full flex-grow animate-in fade-in slide-in-from-bottom-10 duration-1000">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-16 gap-6">
+            <div>
+                <p class="text-[10px] font-header text-cyan-500/50 mb-2 tracking-[0.4em]">CONNECTED // BARRYZY</p>
+                <h2 class="text-4xl font-header tracking-tighter">RIZZY<span class="text-purple-500">.</span>OS</h2>
+            </div>
+            <div class="flex items-center gap-3 bg-white/5 px-6 py-3 rounded-full border border-white/5 shadow-xl">
+                <div class="status-dot"></div>
+                <span class="text-[9px] font-header tracking-widest uppercase opacity-70">Auris AI Online</span>
+            </div>
+        </header>
+
+        <!-- Selection -->
+        <div id="grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div onclick="launch('strobe')" class="glass-node p-10 cursor-pointer group flex flex-col justify-between min-h-[240px]">
+                <div class="flex justify-between items-start">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 flex items-center justify-center text-cyan-400">01</div>
+                    <span class="auris-badge text-[8px]">FUN</span>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-header mb-2 group-hover:text-cyan-400 transition-colors uppercase">Memory Blocks</h3>
+                    <p class="text-zinc-500 text-xs font-medium leading-relaxed">Watch the light patterns and repeat them back. How far can you go?</p>
+                </div>
+            </div>
+
+            <div onclick="launch('ttt')" class="glass-node p-10 cursor-pointer group flex flex-col justify-between min-h-[240px]">
+                <div class="flex justify-between items-start">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400">02</div>
+                    <span class="auris-badge text-[8px] border-purple-500/30 text-purple-400">AI BATTLE</span>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-header mb-2 group-hover:text-purple-400 transition-colors uppercase">Smart Tic-Tac-Toe</h3>
+                    <p class="text-zinc-500 text-xs font-medium leading-relaxed">Try to beat Auris AI in a game of X and O. It's harder than it looks!</p>
+                </div>
+            </div>
+
+            <div onclick="launch('iq')" class="glass-node p-10 cursor-pointer group flex flex-col justify-between min-h-[240px] border-l-4 border-l-blue-500">
+                <div class="flex justify-between items-start">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400">03</div>
+                    <span class="auris-badge text-[8px] border-blue-500/30 text-blue-400">BRAINPOWER</span>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-header mb-2 group-hover:text-blue-400 transition-colors uppercase">Rizzy IQ Test</h3>
+                    <p class="text-zinc-500 text-xs font-medium leading-relaxed">Answer 5 quick logic questions to see how smart you really are.</p>
+                </div>
+            </div>
+            
+            <div onclick="launch('crush')" class="glass-node p-10 cursor-pointer group flex flex-col justify-between min-h-[240px]">
+                <div class="flex justify-between items-start">
+                    <div class="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-400">04</div>
+                    <span class="auris-badge text-[8px] border-red-500/30 text-red-400">FAST ACTION</span>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-header mb-2 group-hover:text-red-500 transition-colors uppercase">Glitch Hunter</h3>
+                    <p class="text-zinc-500 text-xs font-medium leading-relaxed">Tap the red squares as fast as they appear. Don't miss!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- View -->
+        <div id="view" class="hidden flex flex-col h-full animate-in fade-in zoom-in duration-500">
+            <div class="flex justify-between items-center mb-10">
+                <button onclick="back()" class="px-8 py-3 rounded-full border border-white/5 hover:bg-white/10 text-[9px] font-header tracking-widest transition-all">
+                    ← GO BACK
+                </button>
+                <div id="g-title" class="font-header text-[10px] tracking-[0.3em] text-cyan-500 uppercase"></div>
+            </div>
+
+            <div id="display" class="w-full min-h-[500px] flex flex-col items-center justify-center p-8 mb-10 shadow-inner">
+                <!-- Content -->
+            </div>
+
+            <div class="flex justify-center gap-6">
+                <button onclick="restart()" class="text-[9px] font-header opacity-30 hover:opacity-100 hover:text-cyan-400 transition-all tracking-[0.4em]">RESTART GAME</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const ui = {
+            intro: document.getElementById('intro'),
+            hub: document.getElementById('hub'),
+            grid: document.getElementById('grid'),
+            view: document.getElementById('view'),
+            disp: document.getElementById('display'),
+            title: document.getElementById('g-title')
+        };
+
+        let current = null;
+
+        function boot() {
+            ui.intro.style.transform = 'scale(1.1)';
+            ui.intro.style.opacity = '0';
+            setTimeout(() => {
+                ui.intro.classList.add('hidden');
+                ui.hub.classList.remove('hidden');
+            }, 700);
+        }
+
+        function back() {
+            ui.view.classList.add('hidden');
+            ui.grid.classList.remove('hidden');
+            ui.disp.innerHTML = '';
+            if(window.loop) clearInterval(window.loop);
+            if(window.iqTimer) clearInterval(window.iqTimer);
+            current = null;
+        }
+
+        function restart() { if(current) launch(current); }
+
+        function launch(id) {
+            current = id;
+            ui.grid.classList.add('hidden');
+            ui.view.classList.remove('hidden');
+            ui.disp.innerHTML = '';
+            if(window.loop) clearInterval(window.loop);
+            if(window.iqTimer) clearInterval(window.iqTimer);
+
+            switch(id) {
+                case 'strobe': initStrobe(); break;
+                case 'ttt': initTTT(); break;
+                case 'iq': initIQ(); break;
+                case 'crush': initCrush(); break;
+            }
+        }
+
+        function initStrobe() {
+            ui.title.innerText = "Memory Blocks";
+            let seq = [], userSeq = [], level = 1, active = false;
+            const colors = ['#00f2ff', '#7000ff', '#ff0055', '#ffaa00'];
+            ui.disp.innerHTML = `<div class="text-center mb-12"><p class="text-[9px] font-header opacity-30 mb-2">CURRENT ROUND</p><h4 class="text-6xl font-header" id="lvl">01</h4></div><div class="grid grid-cols-2 gap-4 w-64">${[0,1,2,3].map(i => `<div id="n-${i}" onclick="strokeNode(${i})" class="aspect-square rounded-2xl border border-white/5 bg-white/5 transition-all duration-200 cursor-pointer"></div>`).join('')}</div>`;
+            async function play() {
+                active = false; userSeq = []; await new Promise(r => setTimeout(r, 800));
+                for(let id of seq) {
+                    const el = document.getElementById(`n-${id}`);
+                    if(!el) return;
+                    el.style.backgroundColor = colors[id]; el.style.boxShadow = `0 0 30px ${colors[id]}`;
+                    await new Promise(r => setTimeout(r, Math.max(200, 500 - level*20)));
+                    el.style.backgroundColor = ''; el.style.boxShadow = '';
+                    await new Promise(r => setTimeout(r, 150));
+                }
+                active = true;
+            }
+            window.strokeNode = (i) => {
+                if(!active) return;
+                const el = document.getElementById(`n-${i}`); el.style.backgroundColor = colors[i];
+                setTimeout(() => { if(el) el.style.backgroundColor = ''; }, 200);
+                userSeq.push(i);
+                if(userSeq[userSeq.length-1] !== seq[userSeq.length-1]) {
+                    ui.disp.innerHTML = `<h2 class="text-3xl font-header text-red-500 mb-2 uppercase">Game Over</h2><p class="opacity-40 text-xs">You reached Round ${level}</p>`; return;
+                }
+                if(userSeq.length === seq.length) { level++; document.getElementById('lvl').innerText = level < 10 ? '0'+level : level; seq.push(Math.floor(Math.random()*4)); setTimeout(play, 600); }
+            };
+            seq.push(Math.floor(Math.random()*4)); play();
+        }
+
+        function initTTT() {
+            ui.title.innerText = "Auris Predict";
+            ui.disp.innerHTML = `<div class="mb-8 w-64 flex flex-col gap-2"><label class="text-[9px] font-header opacity-40 uppercase">AI Level:</label><select id="ttt-diff" class="tech-input font-header text-[10px]"><option value="easy">Beginner</option><option value="hard">Pro</option><option value="impossible" selected>Expert (Auris)</option></select></div><div class="grid grid-cols-3 gap-2 w-72 mb-8">${Array(9).fill().map((_,i)=>`<div onclick="tMove(${i})" id="c-${i}" class="h-24 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-4xl font-header hover:bg-white/10 transition-all cursor-pointer"></div>`).join('')}</div><div id="ttt-msg" class="text-[9px] font-header opacity-30 uppercase">Your turn!</div>`;
+            let b = Array(9).fill(""), over = false;
+            window.tMove = (i) => {
+                if (b[i] || over) return; b[i] = "X"; update();
+                if (checkWin("X")) { end("You Won!", "#00f2ff"); return; }
+                if (b.every(x=>x)) { end("It's a Draw!", "#888"); return; }
+                document.getElementById('ttt-msg').innerText = "Auris is thinking...";
+                setTimeout(ai, 400);
+            };
+            function update() { b.forEach((v,i) => { const el = document.getElementById(`c-${i}`); if(el) { el.innerText = v; el.style.color = v === "X" ? "var(--cyan)" : "var(--purple)"; } }); }
+            function ai() {
+                const diff = document.getElementById('ttt-diff').value; let m = -1;
+                if(diff === 'easy') { let av = b.map((v,i)=>v===""?i:null).filter(v=>v!==null); m = av[Math.floor(Math.random()*av.length)]; }
+                else if(diff === 'hard') { if(Math.random() > 0.4) m = getBest(); else { let av = b.map((v,i)=>v===""?i:null).filter(v=>v!==null); m = av[Math.floor(Math.random()*av.length)]; } }
+                else m = getBest();
+                if(m === undefined) return;
+                b[m] = "O"; update(); if(checkWin("O")) { end("Auris Won!", "var(--purple)"); return; }
+                if(b.every(x=>x)) { end("It's a Draw!", "#888"); }
+                else document.getElementById('ttt-msg').innerText = "Your turn!";
+            }
+            function getBest() { let best = -Infinity, m; for(let i=0; i<9; i++) { if(!b[i]) { b[i]="O"; let s = minimax(b, 0, false); b[i]=""; if(s > best) { best = s; m = i; } } } return m; }
+            function minimax(board, d, isM) { if(checkWin("O")) return 10; if(checkWin("X")) return -10; if(board.every(x=>x)) return 0; if(isM) { let s = -Infinity; for(let i=0; i<9; i++) if(!board[i]) { board[i]="O"; s=Math.max(s, minimax(board, d+1, false)); board[i]=""; } return s; } else { let s = Infinity; for(let i=0; i<9; i++) if(!board[i]) { board[i]="X"; s=Math.min(s, minimax(board, d+1, true)); board[i]=""; } return s; } }
+            function checkWin(p) { const w = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; return w.some(v => v.every(idx => b[idx] === p)); }
+            function end(msg, col) { over = true; const el = document.getElementById('ttt-msg'); if(el) { el.innerText = msg; el.style.color = col; el.style.opacity = "1"; } }
+        }
+
+        function initIQ() {
+            ui.title.innerText = "Rizzy IQ Test";
+            ui.disp.innerHTML = `<div class="max-w-md w-full flex flex-col gap-6" id="iq-form"><div class="text-center mb-4"><h3 class="text-xl font-header text-blue-400 uppercase">Tell us about you</h3><p class="text-[10px] text-zinc-500 mt-2">Just a few details to get started.</p></div><div><label class="block text-[9px] font-header opacity-40 mb-2 uppercase">How old are you?</label><input type="number" id="iq-age" class="tech-input" placeholder="e.g. 21" min="10" max="100"></div><div><label class="block text-[9px] font-header opacity-40 mb-2 uppercase">Gender</label><select id="iq-gender" class="tech-input"><option value="m">Male</option><option value="f">Female</option><option value="o">Other</option></select></div><div><label class="block text-[9px] font-header opacity-40 mb-2 uppercase">Education</label><select id="iq-edu" class="tech-input"><option value="hs">High School</option><option value="ba">University</option><option value="ma">Master's</option><option value="phd">PhD</option></select></div><button onclick="startIQTest()" class="liquid-btn py-5 mt-4 w-full">Start Test</button></div>`;
+        }
+
+        const iqQuestions = [
+            { q: "Sequence: 2, 6, 12, 20, ?", options: ["24", "28", "30", "36"], ans: 2 },
+            { q: "If all Zorks are Borks, and some Borks are Gorks, are all Zorks Gorks?", options: ["Yes", "No", "Maybe", "Both"], ans: 1 },
+            { q: "Which number is the 'odd one out'? 3, 5, 11, 14, 17, 23", options: ["5", "11", "14", "23"], ans: 2 },
+            { q: "8 is to 64 as 11 is to?", options: ["88", "111", "121", "144"], ans: 2 },
+            { q: "A bat and ball cost $1.10. The bat costs $1.00 more than the ball. How much is the ball?", options: ["$0.10", "$0.05", "$1.00", "$0.15"], ans: 1 }
+        ];
+        let iqState = { age: 0, gender: '', edu: '', qIndex: 0, correct: 0, startTime: 0, totalTimeTaken: 0, timeLeft: 15 };
+
+        window.startIQTest = () => {
+            const ageInput = document.getElementById('iq-age').value;
+            if(!ageInput || ageInput < 10) return;
+            iqState.age = parseInt(ageInput); iqState.gender = document.getElementById('iq-gender').value; iqState.edu = document.getElementById('iq-edu').value;
+            iqState.qIndex = 0; iqState.correct = 0; iqState.totalTimeTaken = 0;
+            renderIQQuestion();
+        };
+
+        function renderIQQuestion() {
+            if(iqState.qIndex >= iqQuestions.length) { calculateIQResult(); return; }
+            const q = iqQuestions[iqState.qIndex]; iqState.timeLeft = 15; iqState.startTime = Date.now();
+            ui.disp.innerHTML = `<div class="w-full max-w-lg flex flex-col h-full justify-center"><div class="flex justify-between items-center mb-4 text-[9px] font-header opacity-30"><span>QUESTION ${iqState.qIndex + 1} OF 5</span><span id="iq-clock">15.0s</span></div><div class="timer-container"><div id="iq-bar" class="timer-bar"></div></div><h2 class="text-xl md:text-2xl font-medium mb-10 min-h-[80px]">${q.q}</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${q.options.map((opt, i) => `<button onclick="answerIQ(${i})" class="px-6 py-5 rounded-2xl bg-white/5 border border-white/5 hover:border-blue-500/50 transition-all text-left font-medium text-sm">${opt}</button>`).join('')}</div></div>`;
+            if(window.iqTimer) clearInterval(window.iqTimer);
+            window.iqTimer = setInterval(() => {
+                iqState.timeLeft -= 0.1; const bar = document.getElementById('iq-bar'); const clock = document.getElementById('iq-clock');
+                if(bar && clock) { const pct = (iqState.timeLeft / 15) * 100; bar.style.width = `${pct}%`; clock.innerText = iqState.timeLeft.toFixed(1) + 's'; }
+                if(iqState.timeLeft <= 0) { clearInterval(window.iqTimer); answerIQ(-1); }
+            }, 100);
+        }
+
+        window.answerIQ = (choiceIdx) => {
+            clearInterval(window.iqTimer); const timeSpent = (Date.now() - iqState.startTime) / 1000; iqState.totalTimeTaken += timeSpent;
+            if(choiceIdx === iqQuestions[iqState.qIndex].ans) iqState.correct++;
+            iqState.qIndex++; renderIQQuestion();
+        };
+
+        function calculateIQResult() {
+            ui.disp.innerHTML = `<div class="flex flex-col items-center"><div class="status-dot w-8 h-8 mb-8"></div><h3 class="font-header text-xl tracking-widest text-blue-400 animate-pulse uppercase">Calculating Score...</h3></div>`;
+            setTimeout(() => {
+                let baseIQ = 85 + (iqState.correct * 8); let avgTime = iqState.totalTimeTaken / 5;
+                if(iqState.correct >= 3) { if(avgTime < 5) baseIQ += 15; else if(avgTime < 10) baseIQ += 8; }
+                if(iqState.age < 18 || iqState.age > 60) baseIQ += 4;
+                if(iqState.edu === 'phd') baseIQ -= 2; else if(iqState.edu === 'hs') baseIQ += 2;
+                let finalIQ = Math.min(Math.max(Math.round(baseIQ), 70), 155);
+                ui.disp.innerHTML = `<div class="text-center max-w-sm"><p class="text-[9px] font-header opacity-30 mb-4 uppercase">Your IQ Score</p><h1 class="text-8xl font-header text-blue-400 mb-8 glow-text">${finalIQ}</h1><p class="text-zinc-500 text-sm leading-relaxed mb-10">Auris AI has calculated your brainpower based on your speed and accuracy. Not bad at all!</p><div class="grid grid-cols-2 gap-4 bg-white/5 p-6 rounded-3xl border border-white/5"><div class="text-left"><span class="block text-[8px] font-header opacity-30 mb-1 uppercase">Correct</span><span class="text-lg font-bold">${iqState.correct}/5</span></div><div class="text-left"><span class="block text-[8px] font-header opacity-30 mb-1 uppercase">Avg. Time</span><span class="text-lg font-bold">${(iqState.totalTimeTaken/5).toFixed(1)}s</span></div></div></div>`;
+            }, 2000);
+        }
+
+        function initCrush() {
+            ui.title.innerText = "Glitch Hunter"; let score = 0;
+            ui.disp.innerHTML = `<div class="text-center mb-16"><p class="text-[9px] font-header text-red-500 mb-2 uppercase">Score</p><h4 class="text-6xl font-header" id="sc">00</h4></div><div class="grid grid-cols-3 gap-6 w-72">${Array(9).fill().map((_,i)=>`<div id="h-${i}" onclick="hit(${i})" class="aspect-square rounded-3xl border border-white/5 bg-white/5 flex items-center justify-center cursor-pointer transition-all"></div>`).join('')}</div>`;
+            let cur = -1;
+            window.hit = (i) => { if(i === cur) { score++; const scEl = document.getElementById('sc'); if(scEl) scEl.innerText = score < 10 ? '0'+score : score; const hEl = document.getElementById(`h-${i}`); if(hEl) hEl.innerHTML = ''; cur = -1; } };
+            function loop() {
+                const prevEl = document.getElementById(`h-${cur}`);
+                if(cur !== -1 && prevEl) prevEl.innerHTML = '';
+                cur = Math.floor(Math.random()*9);
+                const curEl = document.getElementById(`h-${cur}`);
+                if(curEl) curEl.innerHTML = '<div class="w-full h-full bg-red-600 shadow-[0_0_40px_#ff0055] rounded-3xl animate-pulse flex items-center justify-center"><div class="w-8 h-1 bg-white/30"></div></div>';
+                window.loop = setTimeout(loop, Math.max(250, 950 - (score*20)));
+            }
+            loop();
+        }
+    </script>
+</body>
+</html>
+
